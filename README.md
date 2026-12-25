@@ -7,6 +7,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
   <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white">
+<img width="1768" height="936" alt="Screenshot 2026-12-25 224806" src="https://github.com/user-attachments/assets/190ff3e1-f309-4916-a0cc-23f4f8261856" />
 
 ---
 ## 📖 About the project
@@ -30,6 +31,27 @@ I used ChatGPT to develop the user interface, animations and interactive visual 
 
 ---
 ## ⚙️ How it works
+The simulator takes vehicle specifications, driving conditions and climate control settings as inputs to estimate the vehicle's energy consumption and driving range.
+
+| Step | Calculation | Description |
+|:---:|---|---|
+| 01 | 🔋 Available energy | Calculates the remaining battery energy. |
+| 02 | 💨 Aerodynamic drag | Determines the air resistance acting on the vehicle. |
+| 03 | 🛞 Rolling resistance | Estimates energy losses due to tyre deformation. |
+| 04 | ⛰️ Slope force | Accounts for the effect of gravity on inclined roads. |
+| 05 | 🚗 Total driving force | Combines the three forces acting on the vehicle. |
+| 06 | ⚙️ Mechanical power | Calculates the power required at the wheels. |
+| 07 | ⚡ Battery power | Accounts for drivetrain losses and auxiliary loads. |
+| 08 | ♻️ Regenerative braking | Estimates energy recovered during downhill driving. |
+| 09 | 📉 Energy consumption | Determines the energy consumed per kilometre. |
+| 10 | 🛣️ Driving range | Estimates the distance the vehicle can travel. |
+
+The simulator repeats these calculations for every integer speed between 1 and 250 km/h to determine the most energy-efficient driving speed under the selected conditions.
+
+- 🔴 **Red circle** represents the selected driving speed.
+- 🟢 **Green diamond** represents the most efficient driving speed.
+
+---
 ## 📐 Mathematical model
 
 Click on each equation to expand its formula and variable definitions.
@@ -214,7 +236,8 @@ I ran two simulations using the following conditions.
 | Drivetrain efficiency | 90% |
 | Drag coefficient | 0.23 |
 | Frontal area | 2.3 m² |
-
+| Rolling resistance coefficient | 0.010 |
+| Base auxiliary power | 500 W |
 ### Results
 
 | Parameter | AC off | AC medium |
