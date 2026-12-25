@@ -1,119 +1,301 @@
-# EV Range Simulator
+<h1 align="center">⚡ EV Range Simulator</h1>
 
-I started this project while learning Python and wanted to apply what I was
-learning to something related to electrical engineering.
+<p align="center">
+  A simulation of electric vehicle energy consumption and driving range.
+</p>
 
-The first version was a simple calculator. Given a 75 kWh battery charged
-to 80% and an energy consumption of 0.15 kWh/km, the estimated range
-was 400 km.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white">
+  <img src="https://img.shields.io/badge/Streamlit-FF4B4B?style=for-the-badge&logo=streamlit&logoColor=white">
+
+---
+## 📖 About the project
+
+I started this project while learning Python and wanted to apply what I was learning to electrical engineering.
+
+The first version was a simple calculator. Given a 75 kWh battery charged to 80% and an energy consumption of 0.15 kWh/km, the estimated driving range was 400 km.
 
 But where does that 0.15 come from?
 
-I decided to calculate energy consumption using the physical forces acting
-on a moving vehicle and see how different driving conditions affect its range.
+I decided to calculate energy consumption using the physical forces acting on a moving vehicle and investigate how different driving conditions affect its range.
 
-## How it works
+---
+## Development process
 
-The simulator takes into account aerodynamic drag, rolling resistance
-and the component of gravity acting along the road.
+My focus was on understanding the mathematical model and translating it into Python, gradually moving from a basic range calculator to a more complete simulation.
 
-The total force required to maintain a constant speed is given by
+Throughout the project, I worked with functions, loops, conditional statements, dictionaries and modular programming.
 
-$$
-F = \frac{1}{2}\rho C_d A v^2 + C_{rr}mg\cos(\theta) + mg\sin(\theta)
-$$
+I used ChatGPT to develop the user interface, animations and interactive visual simulations. 
 
-The mechanical power required at the wheels is then calculated using
+---
+## ⚙️ How it works
+## 📐 Mathematical model
 
-$$
-P = Fv
-$$
+Click on each equation to expand its formula and variable definitions.
 
-Drivetrain efficiency and auxiliary power consumption are taken into
-account to estimate the power drawn from the battery.
+<details>
+<summary><b>🔋 01. Available battery energy</b></summary>
 
-When driving downhill, the model also accounts for energy recovered
-through regenerative braking.
+```math
+E_a = C \times \frac{B}{100}
+```
 
-The estimated driving range is calculated by dividing the available
-battery energy by the energy consumed per kilometre.
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| Eₐ | Available battery energy | kWh |
+| C | Battery capacity | kWh |
+| B | Battery charge percentage | % |
 
-$$
-R = \frac{E_{available}}{E_{consumption}}
-$$
+</details>
 
-## Driving range and efficiency
+<details>
+<summary><b>💨 02. Aerodynamic drag</b></summary>
 
-The simulator calculates the estimated range at every integer speed
-between 1 and 250 km/h and plots the results.
+```math
+F_d = \frac{1}{2}\rho C_d A v^2
+```
 
-The red circle represents the selected driving speed, while the green
-diamond indicates the speed that gives the highest estimated range
-under the selected conditions.
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| F<sub>d</sub> | Aerodynamic drag force | N |
+| ρ | Air density | kg/m³ |
+| C<sub>d</sub> | Drag coefficient | — |
+| A | Frontal area | m² |
+| v | Vehicle speed | m/s |
 
-One thing I found interesting was how air conditioning affects the
-most efficient driving speed.
+</details>
 
-For a vehicle weighing 1800 kg with a 75 kWh battery charged to 80%,
-on a flat road at 20°C, I obtained the following results.
+<details>
+<summary><b>🛞 03. Rolling resistance</b></summary>
+
+```math
+F_r = C_{rr}mg\cos(\theta)
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| F<sub>r</sub> | Rolling resistance force | N |
+| C<sub>rr</sub> | Rolling resistance coefficient | — |
+| m | Vehicle mass | kg |
+| g | Gravitational acceleration | m/s² |
+| θ | Road inclination | ° |
+
+</details>
+
+<details>
+<summary><b>⛰️ 04. Slope force</b></summary>
+
+```math
+F_s = mg\sin(\theta)
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| F<sub>s</sub> | Slope force | N |
+| m | Vehicle mass | kg |
+| g | Gravitational acceleration | m/s² |
+| θ | Road inclination | ° |
+
+</details>
+
+<details>
+<summary><b>🚗 05. Total driving force</b></summary>
+
+```math
+F_{total} = F_d + F_r + F_s
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| F<sub>total</sub> | Total driving force | N |
+| F<sub>d</sub> | Aerodynamic drag | N |
+| F<sub>r</sub> | Rolling resistance | N |
+| F<sub>s</sub> | Slope force | N |
+
+</details>
+
+<details>
+<summary><b>⚙️ 06. Mechanical power</b></summary>
+
+```math
+P_{mech} = F_{total}v
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| P<sub>mech</sub> | Mechanical power | W |
+| F<sub>total</sub> | Total driving force | N |
+| v | Vehicle speed | m/s |
+
+</details>
+
+<details>
+<summary><b>⚡ 07. Battery power</b></summary>
+
+```math
+P_{battery} = \frac{P_{mech}}{\eta} + P_{aux}
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| P<sub>battery</sub> | Battery power | W |
+| P<sub>mech</sub> | Mechanical power | W |
+| η | Drivetrain efficiency | — |
+| P<sub>aux</sub> | Auxiliary power | W |
+
+</details>
+
+<details>
+<summary><b>♻️ 08. Regenerative braking</b></summary>
+
+When mechanical power is negative, part of the energy is recovered.
+
+```math
+P_{battery} = P_{mech}\eta_{regen} + P_{aux}
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| P<sub>battery</sub> | Net battery power | W |
+| P<sub>mech</sub> | Mechanical power | W |
+| η<sub>regen</sub> | Regenerative braking efficiency | — |
+| P<sub>aux</sub> | Auxiliary power | W |
+
+</details>
+
+<details>
+<summary><b>📉 09. Energy consumption</b></summary>
+
+```math
+E_{consumption} = \frac{P_{battery}}{1000u}
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| E<sub>consumption</sub> | Energy consumption | kWh/km |
+| P<sub>battery</sub> | Battery power | W |
+| u | Vehicle speed | km/h |
+
+</details>
+
+<details>
+<summary><b>🛣️ 10. Estimated driving range</b></summary>
+
+```math
+R = \frac{E_a}{E_{consumption}}
+```
+
+| Symbol | Description | Unit |
+|:---:|---|:---:|
+| R | Estimated driving range | km |
+| Eₐ | Available battery energy | kWh |
+| E<sub>consumption</sub> | Energy consumption | kWh/km |
+
+</details>
+
+---
+## 📊 Simulation results
+
+### Effect of air conditioning on driving range
+
+I wanted to see how much air conditioning affects driving range and whether it changes the most efficient driving speed.
+
+I ran two simulations using the following conditions.
+
+| Parameter | Value |
+|---|---:|
+| Battery capacity | 75 kWh |
+| Battery charge | 80% |
+| Vehicle mass | 1800 kg |
+| Driving speed | 100 km/h |
+| Outside temperature | 20°C |
+| Road inclination | 0° |
+| Drivetrain efficiency | 90% |
+| Drag coefficient | 0.23 |
+| Frontal area | 2.3 m² |
+
+### Results
 
 | Parameter | AC off | AC medium |
 |---|---:|---:|
-| Driving speed | 100 km/h | 100 km/h |
-| Consumption | 13.53 kWh/100 km | 15.03 kWh/100 km |
+| Available energy | 60 kWh | 60 kWh |
+| AC power | 0 W | 1500 W |
+| Energy consumption (kWh/100 km) | 13.53 | 15.03 |
 | Estimated range | 443.3 km | 399.1 km |
 | Most efficient speed | 32 km/h | 51 km/h |
 | Maximum estimated range | 770.3 km | 528.9 km |
 
-At 50 km/h, travelling 100 km takes two hours. An air conditioner
-drawing 1.5 kW would consume 3 kWh during that trip.
+### 🔍 What I noticed
 
-At 100 km/h, the same trip takes one hour, so the air conditioner
-would only consume 1.5 kWh.
+Turning on the air conditioning reduced the estimated range by approximately 10% at 100 km/h.
 
-This explains why increasing auxiliary power consumption can shift
-the most efficient driving speed upwards, even though the overall
-range decreases.
+What I found more interesting was that the most efficient driving speed increased from 32 km/h to 51 km/h.
 
-## Running the simulator
+At 50 km/h, travelling 100 km takes two hours. An air conditioner drawing 1.5 kW consumes 3 kWh during that trip.
 
-Make sure Python is installed, then open a terminal in the project folder.
+At 100 km/h, the same distance takes one hour, reducing the air conditioning energy consumption to 1.5 kWh.
 
-Install the required dependencies.
+Driving faster reduces the time during which auxiliary systems consume energy. However, aerodynamic drag increases with the square of speed. The balance between these two effects determines the most efficient driving speed in the simulation.
+
+> [!NOTE]
+> These results are based on a theoretical model under constant driving conditions.
+
+## 💻 Running the simulator
+
+### 1. Download the project
+
+Click **Code → Download ZIP** and extract the folder.
+
+### 2. Install the dependencies
+
+Make sure Python is installed, then open a terminal inside the project folder and run:
 
 ```bash
 python -m pip install -r requirements.txt
 ```
 
-Start the application.
+### 3. Launch the simulator
 
 ```bash
 python -m streamlit run app.py --server.address 127.0.0.1
 ```
 
-The simulator will open in your browser.
+The simulator should open automatically in your browser.
 
-## Project structure
+If it doesn't, open [http://localhost:8501](http://localhost:8501).
+
+---
+## 📂 Project structure
 
 | File | Purpose |
 |---|---|
-| `app.py` | User interface, interactive graphs and vehicle animation |
-| `physics.py` | Physical equations and vehicle calculations |
-| `requirements.txt` | Python dependencies |
+| `app.py` | Main application, user interface, interactive graphs and animations. |
+| `physics.py` | Mathematical equations and physical calculations used by the simulator. |
+| `requirements.txt` | Python dependencies required to run the application. |
+| `README.md` | Project documentation, mathematical model and simulation results. |
 
-## Limitations
+I separated the physics calculations from the main application to make the code easier to understand, test and modify.
 
-The model assumes constant driving speed and road inclination.
-It does not account for acceleration, traffic, wind or battery degradation.
+---
 
-Outside temperature currently affects air density. Its effect on
-battery chemistry and usable capacity is not included.
+## ⚠️ Limitations
 
-The results are theoretical estimates and have not been validated
-against real-world driving data.
+The simulator uses a simplified mathematical model and makes several assumptions.
 
-## Author
+| Parameter | Limitation |
+|---|---|
+| Driving speed | Assumes constant speed without acceleration or deceleration. |
+| Road inclination | Remains constant throughout the simulated journey. |
+| Temperature | Affects air density but does not account for changes in battery performance. |
+| Wind | Assumes no headwind or tailwind. |
+| Battery degradation | Does not account for capacity loss over time. |
+| Drivetrain efficiency | Remains constant regardless of motor speed and torque. |
+| Regenerative braking | Uses a fixed recovery efficiency without accounting for battery charging limits. |
+| Air conditioning | Uses a constant power draw for each intensity level. |
+| Traffic | Does not account for stops or urban driving cycles. |
 
-Mario Khazen Merhej  
-Incoming Electrical Engineering student  
-Lebanese American University
+> [!IMPORTANT]
+> The estimated driving range is based on theoretical calculations and has not been validated against real-world vehicle data.
+
+---
